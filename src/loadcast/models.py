@@ -11,6 +11,7 @@ from typing import Protocol
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
+from sklearn.ensemble import HistGradientBoostingRegressor
 
 FloatArray = npt.NDArray[np.float64]
 
@@ -114,3 +115,80 @@ class ChangePointModel:
             "heat_slope": self.heat_slope,
             "cool_slope": self.cool_slope,
         }
+
+
+class GradientBoostingModel:
+    """Histogram gradient boosting on the full feature table (the "pure ML" comparison).
+
+    Deliberately modest and regularised (shallow trees, large leaves, L2) so that a year of hourly
+    data from one building is not over-fitted. Deterministic for a fixed ``seed``.
+    """
+
+    def __init__(self, seed: int = 0) -> None:
+        self._model = HistGradientBoostingRegressor(
+            max_iter=300,
+            learning_rate=0.06,
+            max_leaf_nodes=15,
+            min_samples_leaf=40,
+            l2_regularization=1.0,
+            early_stopping=False,
+            random_state=seed,
+        )
+        self._columns: list[str] = []
+
+    def fit(self, X: pd.DataFrame, y: pd.Series) -> GradientBoostingModel:
+        self._columns = list(X.columns)
+        self._model.fit(X, y.to_numpy(dtype=float))
+        return self
+
+    def predict(self, X: pd.DataFrame) -> FloatArray:
+        if not self._columns:
+            raise RuntimeError("model is not fitted")
+        return np.asarray(self._model.predict(X[self._columns]), dtype=float)
+
+
+class HybridModel:
+    """Physics first, machine learning for what physics misses.
+
+    1. Fit the interpretable :class:`ChangePointModel`.
+    2. Fit gradient boosting on the *residual* ``y - physics``, with the physics prediction also
+       supplied as a feature.
+
+    The physics part extrapolates sensibly to temperatures outside the training range (it is a
+    straight line beyond the balance points), while boosting captures interactions the line
+    cannot: occupancy-dependent HVAC response, holidays, recent-load momentum.
+
+    Note: the boosting stage trains on in-sample physics residuals. With only ~170 + 2 physics
+    parameters per building the in-sample bias is small, but it is a known simplification of
+    stacking and is documented in ``docs/LIMITATIONS.md``.
+    """
+
+    def __init__(self, seed: int = 0) -> None:
+        self.physics = ChangePointModel()
+        self.booster = GradientBoostingModel(seed=seed)
+
+    def fit(self, X: pd.DataFrame, y: pd.Series) -> HybridModel:
+        self.physics.fit(X, y)
+        base = self.physics.predict(X)
+        self.booster.fit(X.assign(physics_pred=base), y - base)
+        return self
+
+    def predict(self, X: pd.DataFrame) -> FloatArray:
+        base = self.physics.predict(X)
+        return np.asarray(base + self.booster.predict(X.assign(physics_pred=base)), dtype=float)
+
+
+MODEL_NAMES: tuple[str, ...] = ("seasonal_naive", "changepoint", "gbm", "hybrid")
+
+
+def make_model(name: str, seed: int = 0) -> Forecaster:
+    """Build a model by name (the names used in reports and configs)."""
+    if name == "seasonal_naive":
+        return SeasonalNaive()
+    if name == "changepoint":
+        return ChangePointModel()
+    if name == "gbm":
+        return GradientBoostingModel(seed=seed)
+    if name == "hybrid":
+        return HybridModel(seed=seed)
+    raise ValueError(f"unknown model {name!r}; choose from {MODEL_NAMES}")

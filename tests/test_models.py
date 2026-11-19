@@ -67,3 +67,46 @@ def test_changepoint_beats_naive_when_weather_drives_load() -> None:
     naive = models.SeasonalNaive().fit(X.iloc[tr], y.iloc[tr]).predict(X.iloc[te])
     cp = models.ChangePointModel().fit(X.iloc[tr], y.iloc[tr]).predict(X.iloc[te])
     assert m.cv_rmse(y.iloc[te], cp) < m.cv_rmse(y.iloc[te], naive)
+
+
+def _split(X: pd.DataFrame, y: pd.Series, frac: float = 0.7) -> tuple[int, int]:
+    cut = int(len(X) * frac)
+    return cut, len(X)
+
+
+def test_boosting_is_deterministic_and_needs_fit() -> None:
+    X, y, _ = _table(days=120)
+    a = models.GradientBoostingModel(seed=1).fit(X, y).predict(X)
+    b = models.GradientBoostingModel(seed=1).fit(X, y).predict(X)
+    np.testing.assert_array_equal(a, b)
+    with pytest.raises(RuntimeError):
+        models.GradientBoostingModel().predict(X)
+
+
+def test_hybrid_beats_physics_when_the_physics_is_incomplete() -> None:
+    """coupling=0.6 makes HVAC response depend on occupancy, which a single slope cannot express.
+
+    The hybrid's boosting stage should find that interaction and cut the error.
+    """
+    X, y, _ = _table(seed=4, days=365, noise=0.05, coupling=0.6)
+    cut, _ = _split(X, y)
+    train_X, test_X, train_y, test_y = X.iloc[:cut], X.iloc[cut:], y.iloc[:cut], y.iloc[cut:]
+    physics = models.ChangePointModel().fit(train_X, train_y).predict(test_X)
+    hybrid = models.HybridModel(seed=0).fit(train_X, train_y).predict(test_X)
+    assert m.cv_rmse(test_y, hybrid) < 0.9 * m.cv_rmse(test_y, physics)
+
+
+def test_hybrid_does_not_break_a_building_the_physics_already_explains() -> None:
+    X, y, _ = _table(seed=5, days=365, noise=0.05, coupling=0.0)
+    cut, _ = _split(X, y)
+    train_X, test_X, train_y, test_y = X.iloc[:cut], X.iloc[cut:], y.iloc[:cut], y.iloc[cut:]
+    physics = models.ChangePointModel().fit(train_X, train_y).predict(test_X)
+    hybrid = models.HybridModel(seed=0).fit(train_X, train_y).predict(test_X)
+    assert m.cv_rmse(test_y, hybrid) < 1.1 * m.cv_rmse(test_y, physics)
+
+
+def test_make_model_registry() -> None:
+    for name in models.MODEL_NAMES:
+        assert hasattr(models.make_model(name, seed=0), "fit")
+    with pytest.raises(ValueError, match="unknown model"):
+        models.make_model("prophet")
