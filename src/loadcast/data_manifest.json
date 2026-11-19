@@ -1,0 +1,171 @@
+{
+ "source": "https://github.com/buds-lab/the-building-data-genome-project",
+ "commit": "521a6c0f0efe760a96dac656191ed7f4067c4b4d",
+ "license": "MIT (Clayton Miller, 2016)",
+ "files": {
+  "data/processed/temp_open_utc_complete.csv": {
+   "sha256": "39881f4253367b59db9c94b7a88defa0c165c373c54193771807e8ed50c2aece",
+   "bytes": 55928097
+  },
+  "data/raw/meta_open.csv": {
+   "sha256": "3032035004ea8e16bd5def27ee3f11e2e9b40262c8926ca779fb87d6c2da84e1",
+   "bytes": 85189
+  },
+  "data/external/weather/weather0.csv": {
+   "sha256": "cd587cf5696944ed860423e6b38becba2ea55b2ac478ddca917fdcf937365f21",
+   "bytes": 1175376
+  },
+  "data/external/weather/weather1.csv": {
+   "sha256": "c4cac61d029466273d48d2699de055704ec4d566a3c23d6b2b65b85dcad43f84",
+   "bytes": 2238720
+  },
+  "data/external/weather/weather10.csv": {
+   "sha256": "8f86fe8793fae6c56edb9bc47b9087afe6a80f134648ea95e88bedd2bbdaf443",
+   "bytes": 977219
+  },
+  "data/external/weather/weather11.csv": {
+   "sha256": "62b9963114550a358e9c5e461e8d43f4b50fa08db667b78b2f6cea5297920517",
+   "bytes": 1312771
+  },
+  "data/external/weather/weather12.csv": {
+   "sha256": "6df6a0e1aa87ee128877d07cbd178bb1f1682da44434612d0552e1d516603eb8",
+   "bytes": 1358788
+  },
+  "data/external/weather/weather13.csv": {
+   "sha256": "ffb01fdab74c00afdcb65f04921f09027f0bef007964c517b032aa3b3ae8ef4a",
+   "bytes": 3269219
+  },
+  "data/external/weather/weather14.csv": {
+   "sha256": "f82153fc58697e517bdb50850f88479523ec28022c62c504657e48db350eaecd",
+   "bytes": 1386483
+  },
+  "data/external/weather/weather15.csv": {
+   "sha256": "ae3759a3bba87e59b001c2423683a96370e089665b10b2a577257abd11a7426a",
+   "bytes": 1320361
+  },
+  "data/external/weather/weather16.csv": {
+   "sha256": "5b0c98f51e0a642a75b09ed1537015e4ed9a2f217cbf16803a6ead8a07e3cefa",
+   "bytes": 2854436
+  },
+  "data/external/weather/weather17.csv": {
+   "sha256": "36941464423f9deafb705a5cddb485fa2a57b620dc730ee8dc4166750ddb72dc",
+   "bytes": 1495497
+  },
+  "data/external/weather/weather18.csv": {
+   "sha256": "4d73302c56436cc93ccb231ff3366000af1d3cd55abcb06d98d89e4d6c7fe57c",
+   "bytes": 1208039
+  },
+  "data/external/weather/weather19.csv": {
+   "sha256": "906330a23b98aba3b65e79289ed9145b7e2108b371d5201ea13233567c2b1268",
+   "bytes": 1388391
+  },
+  "data/external/weather/weather2.csv": {
+   "sha256": "8324564ea93cfbc0a9057605ccd5a0fe421751d4b2a0b821a2ad294423d48a7e",
+   "bytes": 1431763
+  },
+  "data/external/weather/weather20.csv": {
+   "sha256": "79a0e046258648ab254c1143243ef2daa0cb1cbf675e3d6314fcbdad7c11709c",
+   "bytes": 1540081
+  },
+  "data/external/weather/weather21.csv": {
+   "sha256": "5a9479c9c72fcea718f14841766d5fbe159e2f0465494e7892b2412773d690ae",
+   "bytes": 1319837
+  },
+  "data/external/weather/weather22.csv": {
+   "sha256": "b0f4ff586787686e1805fc0d0fead5d5e33f5c07015a520775c22eed11aabe81",
+   "bytes": 1467663
+  },
+  "data/external/weather/weather23.csv": {
+   "sha256": "380d482a6754a0d9d56fcfa7cab6a2c54674b39d469ece50784a07f632a288cc",
+   "bytes": 1336799
+  },
+  "data/external/weather/weather24.csv": {
+   "sha256": "ed08ca1c3434b05397d616e3ece8c745b283a077d71ac6533b22a46e61c092d3",
+   "bytes": 1548465
+  },
+  "data/external/weather/weather25.csv": {
+   "sha256": "c2029dfe10300c84f8785998dd0a39ee47e3db8539e32a839c9b2e434f20ca85",
+   "bytes": 1369036
+  },
+  "data/external/weather/weather26.csv": {
+   "sha256": "b6e07f7130708a6cb5f7c90301f53a58ea8ee3bfbab87562d001cf6e0b9381e4",
+   "bytes": 1258777
+  },
+  "data/external/weather/weather27.csv": {
+   "sha256": "cbf2515a054adac68d712dbddfc837eed19e8af884400bb9290da235d6c84f99",
+   "bytes": 1431007
+  },
+  "data/external/weather/weather28.csv": {
+   "sha256": "91d948813a4d024991e62cbfc2064b16ccc04a60909ae59187e45ee281c3d893",
+   "bytes": 1535185
+  },
+  "data/external/weather/weather29.csv": {
+   "sha256": "ecc256932092a254ac834a2c5413a62d2edc63e068ccd86703d5c4f1c2e398c2",
+   "bytes": 1347315
+  },
+  "data/external/weather/weather3.csv": {
+   "sha256": "3ff3a1b30ff3290e6d0f152e597910642ef76586055d22275bca95fdcd7d10a9",
+   "bytes": 1428590
+  },
+  "data/external/weather/weather30.csv": {
+   "sha256": "9e9debdc64cc36df46e0b35fa295e5267f9470420aa9c8bb18d8b9dc2c658e1c",
+   "bytes": 1295014
+  },
+  "data/external/weather/weather31.csv": {
+   "sha256": "c5362ca1f905e1b99acfee16659dbb2969902e3e38f19605b1be33c9a817fbeb",
+   "bytes": 1302400
+  },
+  "data/external/weather/weather32.csv": {
+   "sha256": "bdb3dedd00219e4c1fdeb5761e84bfd90552f073a8b2649b4ed3fa836325fe9a",
+   "bytes": 1405667
+  },
+  "data/external/weather/weather33.csv": {
+   "sha256": "abec9acf73a0ee519e5514b3414be5cba976eb2e196cdca4cd28f77997006da2",
+   "bytes": 2199931
+  },
+  "data/external/weather/weather34.csv": {
+   "sha256": "40bab207119e246e0e75cc0b308560e1096ee80b64d5322c86e7c31326374018",
+   "bytes": 2059412
+  },
+  "data/external/weather/weather35.csv": {
+   "sha256": "dda7c7644eba9404201907295f9846cbf75286b0ddec7fbf94d21f0c864cf139",
+   "bytes": 1161176
+  },
+  "data/external/weather/weather36.csv": {
+   "sha256": "4a2eebf58a957eb4bf12ad8c5c638ff522f7250d1107bca3d1840a6010260cd7",
+   "bytes": 1490455
+  },
+  "data/external/weather/weather37.csv": {
+   "sha256": "fd197a4c4dee58b797816f9d7255b27c1ee188252abc8597d0db3418f1f8e562",
+   "bytes": 1440913
+  },
+  "data/external/weather/weather38.csv": {
+   "sha256": "fd6f6358753d6cda65bcac14666ee8d8312a5424264f1a2593066727df7e7259",
+   "bytes": 1329180
+  },
+  "data/external/weather/weather4.csv": {
+   "sha256": "f319d9d80557ba44951e9915eae41b4792558dbc80422e196cf0f710155630b6",
+   "bytes": 1440228
+  },
+  "data/external/weather/weather5.csv": {
+   "sha256": "7d5d2f0003bef1f2c0c2c7eb275faa6e5dc9ad912510a9dedc9b5edc90c4dd77",
+   "bytes": 2171594
+  },
+  "data/external/weather/weather6.csv": {
+   "sha256": "8d5418261be3d3ff7f6b28e5277716f62a731931ed7133bbcad5d624632346d8",
+   "bytes": 1631446
+  },
+  "data/external/weather/weather7.csv": {
+   "sha256": "8fbaf329881464d9c50775f7fd7a6aabd697200f0795b6e15a938bd63e586500",
+   "bytes": 3199615
+  },
+  "data/external/weather/weather8.csv": {
+   "sha256": "363e098a73c9e3afc697a82488da8640fb1ce4f9595694bbbfbb8a3d957da608",
+   "bytes": 3141261
+  },
+  "data/external/weather/weather9.csv": {
+   "sha256": "5b0582d999aa6022d615ec9502fa93b2f28bea7cfc76437c746586acbe50834e",
+   "bytes": 2986819
+  }
+ }
+}
