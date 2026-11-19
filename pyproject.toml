@@ -41,6 +41,8 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "N", "RUF"]
+# `X` for the feature matrix is the scikit-learn convention; renaming it would hurt readability.
+ignore = ["N803", "N806"]
 
 [tool.mypy]
 python_version = "3.11"
