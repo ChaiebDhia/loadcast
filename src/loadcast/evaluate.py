@@ -191,7 +191,13 @@ def evaluate_building(b: Building, cfg: EvalConfig = EvalConfig(), *, example: b
         "n_cal_h": n_cal,
         "n_test_h": n_test,
         "mean_load": float(np.mean(y_te)),
-        "models": {name: _accuracy(y_te, preds[name][n_cal:]) for name in cfg.models},
+        "models": {
+            name: {
+                **_accuracy(y_te, preds[name][n_cal:]),
+                "cal_cv_rmse": _finite(m.cv_rmse(y_ct[:n_cal], preds[name][:n_cal])),
+            }
+            for name in cfg.models
+        },
     }
     if "hybrid" not in preds:
         return out
@@ -278,6 +284,8 @@ def summarise(rows: list[Row], cfg: EvalConfig) -> dict[str, Any]:
                 "share_a_better": float(np.mean(va < vb)),
             }
     s["cv_rmse_paired_differences"] = diffs
+    if set(MODEL_NAMES) <= set(cfg.models):
+        s["selector"] = _selector(rows, cfg)
     if "hybrid" not in cfg.models:
         return s
 
@@ -309,6 +317,33 @@ def summarise(rows: list[Row], cfg: EvalConfig) -> dict[str, Any]:
     s["stress"] = stress
     s["peaks"] = _summarise_peaks(rows, cfg)
     return s
+
+
+def _selector(rows: list[Row], cfg: EvalConfig) -> dict[str, Any]:
+    """EXPLORATORY: per building, pick the model with the lowest *calibration* CV(RMSE).
+
+    Added after a 6-building pilot showed the naive baseline winning on very stable buildings; it
+    is reported separately and never replaces the pre-specified comparison. Calibration
+    predictions are out-of-sample (models are fitted on the training block only), so the choice
+    uses no test data. ``oracle`` picks the best model per building *in hindsight* and is shown
+    only as an unattainable ceiling.
+    """
+    names = list(cfg.models)
+    cal = np.column_stack([_col(rows, "models", n, "cal_cv_rmse") for n in names])
+    test = np.column_stack([_col(rows, "models", n, "cv_rmse") for n in names])
+    pick = np.argmin(np.where(np.isfinite(cal), cal, np.inf), axis=1)
+    chosen = test[np.arange(len(rows)), pick]
+    out: dict[str, Any] = {
+        "cv_rmse": _ci(chosen, cfg.seed),
+        "share_chosen": {n: float(np.mean(pick == i)) for i, n in enumerate(names)},
+        "oracle_cv_rmse": _ci(np.nanmin(test, axis=1), cfg.seed),
+    }
+    for other in ("hybrid", "seasonal_naive"):
+        mean, lo, hi = m.paired_bootstrap_diff(
+            chosen, _col(rows, "models", other, "cv_rmse"), seed=cfg.seed
+        )
+        out[f"minus_{other}"] = {"mean": mean, "lo": lo, "hi": hi}
+    return out
 
 
 def _summarise_peaks(rows: list[Row], cfg: EvalConfig) -> dict[str, Any] | None:

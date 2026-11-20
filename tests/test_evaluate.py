@@ -106,3 +106,12 @@ def test_json_safe_handles_numpy_and_non_finite_values() -> None:
         {"a": np.float64("nan"), "b": [np.int64(3), np.bool_(True)], "c": (1.5, float("inf"))}
     )
     assert cleaned == {"a": None, "b": [3, True], "c": [1.5, None]}
+
+
+def test_selector_uses_calibration_error_only_and_is_labelled(document: dict[str, Any]) -> None:
+    sel = document["summary"]["selector"]
+    assert abs(sum(sel["share_chosen"].values()) - 1.0) < 1e-9
+    # the hindsight oracle can never be worse than any attainable strategy
+    assert sel["oracle_cv_rmse"]["mean"] <= sel["cv_rmse"]["mean"] + 1e-9
+    for row in document["buildings"]:
+        assert all(row["models"][n]["cal_cv_rmse"] is not None for n in CFG.models)

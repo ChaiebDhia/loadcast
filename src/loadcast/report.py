@@ -126,6 +126,32 @@ def render_markdown(doc: dict[str, Any]) -> str:
                 f"{_ci(row['coverage_rolling_aci'], 100, 1, ' %')} |"
             )
 
+    if "selector" in summ:
+        sel = summ["selector"]
+        lines += [
+            "",
+            "## 5. Exploratory: pick the model per building using calibration error only",
+            "",
+            "*Added after a 6-building pilot, so it is exploratory and never replaces section 1.* "
+            "The choice uses calibration data only (no test data). The oracle row picks the best "
+            "model per building in hindsight and is an unattainable ceiling, not a result.",
+            "",
+            "| Strategy | CV(RMSE) %, mean [95 % CI] |",
+            "|---|---|",
+            f"| Pick per building by calibration error | {_ci(sel['cv_rmse'])} |",
+            f"| Always hybrid | {_ci(summ['models']['hybrid']['cv_rmse'])} |",
+            f"| Always seasonal naive | {_ci(summ['models']['seasonal_naive']['cv_rmse'])} |",
+            f"| Oracle (hindsight, not achievable) | {_ci(sel['oracle_cv_rmse'])} |",
+            "",
+            "Paired difference of the per-building pick (negative = pick is better): "
+            f"vs always-hybrid {_ci(sel['minus_hybrid'], digits=2)} points; "
+            f"vs always-naive {_ci(sel['minus_seasonal_naive'], digits=2)} points.",
+            "",
+            "Share of buildings that picked each model: "
+            + ", ".join(f"{MODEL_LABELS.get(k, k)} {v:.0%}" for k, v in sel["share_chosen"].items())
+            + ".",
+        ]
+
     peaks = summ.get("peaks")
     if peaks:
         lines += [
