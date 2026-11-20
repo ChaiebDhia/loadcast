@@ -56,7 +56,18 @@ def _cmd_run(args: argparse.Namespace) -> int:
         "command": "loadcast " + " ".join(sys.argv[1:]),
         "git_commit": _git_commit(),
     }
-    doc = evaluate.run_evaluation(_buildings(args), cfg, progress=_progress, meta=meta)
+    try:
+        doc = evaluate.run_evaluation(
+            _buildings(args),
+            cfg,
+            progress=_progress,
+            meta=meta,
+            row_cache=Path(args.resume_dir) if args.resume_dir else None,
+            max_new=args.max_new,
+        )
+    except evaluate.IncompleteRunError as stop:
+        print(f"incomplete: {stop}", file=sys.stderr)
+        return 3
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, indent=1, allow_nan=False), encoding="utf-8")
@@ -90,6 +101,8 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--usages", nargs="*", default=None)
     run.add_argument("--seed", type=int, default=0)
     run.add_argument("--n-synthetic", type=int, default=5)
+    run.add_argument("--resume-dir", default=None, help="cache per-building results here")
+    run.add_argument("--max-new", type=int, default=None, help="evaluate at most N new buildings")
     run.set_defaults(func=_cmd_run)
 
     rep = sub.add_parser("report", help="render Markdown and figures from a results file")

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -115,3 +116,38 @@ def test_selector_uses_calibration_error_only_and_is_labelled(document: dict[str
     assert sel["oracle_cv_rmse"]["mean"] <= sel["cv_rmse"]["mean"] + 1e-9
     for row in document["buildings"]:
         assert all(row["models"][n]["cal_cv_rmse"] is not None for n in CFG.models)
+
+
+def test_a_resumed_run_equals_an_uninterrupted_run(tmp_path: Path) -> None:
+    """Interrupt after every building, resume until done: the document must be identical."""
+    cfg = evaluate.EvalConfig(noise_levels=(), n_examples=1)
+    make = lambda: [data.synthetic_building(seed=s, days=240) for s in (1, 2, 3)]  # noqa: E731
+    expected = evaluate.run_evaluation(make(), cfg)
+    stops = 0
+    while True:
+        try:
+            resumed = evaluate.run_evaluation(make(), cfg, row_cache=tmp_path, max_new=1)
+            break
+        except evaluate.IncompleteRunError as stop:
+            stops += 1
+            assert stop.new == 1
+    assert stops == 2 and json.dumps(resumed, sort_keys=True) == json.dumps(
+        expected, sort_keys=True
+    )
+    # a finished cache is reused without re-evaluating anything
+    again = evaluate.run_evaluation(make(), cfg, row_cache=tmp_path, max_new=0)
+    assert json.dumps(again, sort_keys=True) == json.dumps(expected, sort_keys=True)
+
+
+def test_cache_is_ignored_when_the_config_changes(tmp_path: Path) -> None:
+    b = [data.synthetic_building(seed=1, days=240)]
+    base = evaluate.EvalConfig(noise_levels=(), n_examples=0)
+    evaluate.run_evaluation(b, base, row_cache=tmp_path)
+    changed = evaluate.EvalConfig(noise_levels=(), n_examples=0, alpha=0.2)
+    with pytest.raises(
+        evaluate.IncompleteRunError
+    ):  # different config -> cache miss -> must recompute
+        evaluate.run_evaluation(b, changed, row_cache=tmp_path, max_new=0)
+    (tmp_path / "synthetic-1.json").write_text("{not json", encoding="utf-8")
+    with pytest.raises(evaluate.IncompleteRunError):  # corrupt cache file is treated as a miss
+        evaluate.run_evaluation(b, base, row_cache=tmp_path, max_new=0)

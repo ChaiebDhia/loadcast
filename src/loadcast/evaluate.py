@@ -17,10 +17,13 @@ Protocol (fixed before any model is fitted)
 
 from __future__ import annotations
 
+import json
+import os
 import platform
 import zlib
 from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -386,25 +389,89 @@ def _summarise_peaks(rows: list[Row], cfg: EvalConfig) -> dict[str, Any] | None:
     }
 
 
+class IncompleteRunError(RuntimeError):
+    """The run stopped at its per-invocation cap; re-run the same command to continue."""
+
+    def __init__(self, done: int, new: int) -> None:
+        super().__init__(f"{done} buildings done ({new} evaluated in this run); re-run to continue")
+        self.done = done
+        self.new = new
+
+
+def _cache_path(row_cache: Path, uid: str) -> Path:
+    return row_cache / f"{uid}.json"
+
+
+def _load_cached(row_cache: Path | None, uid: str, cfg: EvalConfig) -> dict[str, Any] | None:
+    """Return a cached result for ``uid`` only if it was produced with an identical config."""
+    if row_cache is None:
+        return None
+    path = _cache_path(row_cache, uid)
+    if not path.exists():
+        return None
+    try:
+        payload: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return payload if payload.get("config") == _json_safe(asdict(cfg)) else None
+
+
+def _save_cached(
+    row_cache: Path | None, uid: str, cfg: EvalConfig, payload: dict[str, Any]
+) -> None:
+    """Atomically write one building's result (a crash can never leave a half-written file)."""
+    if row_cache is None:
+        return
+    row_cache.mkdir(parents=True, exist_ok=True)
+    path = _cache_path(row_cache, uid)
+    tmp = path.with_suffix(".part")
+    tmp.write_text(
+        json.dumps({"config": _json_safe(asdict(cfg)), **_json_safe(payload)}, allow_nan=False),
+        encoding="utf-8",
+    )
+    os.replace(tmp, path)
+
+
 def run_evaluation(
     buildings: Iterable[Building],
     cfg: EvalConfig = EvalConfig(),
     *,
     progress: Callable[[int, str], None] | None = None,
     meta: dict[str, Any] | None = None,
+    row_cache: Path | None = None,
+    max_new: int | None = None,
 ) -> dict[str, Any]:
     """Evaluate every building and return the full, JSON-ready result document.
 
     A building that raises is recorded under ``failures`` (and counted in the report) rather than
     silently dropped, so a bad run cannot hide behind a smaller sample.
+
+    With ``row_cache`` each building's result is saved as soon as it is computed and reused on the
+    next run (only if the config is identical), so a long run can be interrupted and resumed;
+    ``max_new`` caps how many buildings one invocation evaluates and raises
+    :class:`IncompleteRunError` when more remain. A resumed run produces exactly the same
+    document as an uninterrupted one (tested).
     """
     rows: list[Row] = []
     failures: list[dict[str, str]] = []
+    new = 0
     for i, b in enumerate(buildings):
-        try:
-            rows.append(evaluate_building(b, cfg, example=len(rows) < cfg.n_examples))
-        except Exception as exc:
-            failures.append({"uid": b.uid, "error": f"{type(exc).__name__}: {exc}"})
+        cached = _load_cached(row_cache, b.uid, cfg)
+        if cached is not None:
+            payload = cached
+        else:
+            if max_new is not None and new >= max_new:
+                raise IncompleteRunError(done=len(rows) + len(failures), new=new)
+            try:
+                payload = {"row": evaluate_building(b, cfg, example=len(rows) < cfg.n_examples)}
+            except Exception as exc:
+                payload = {"failure": {"uid": b.uid, "error": f"{type(exc).__name__}: {exc}"}}
+            _save_cached(row_cache, b.uid, cfg, payload)
+            new += 1
+        if "row" in payload:
+            rows.append(payload["row"])
+        else:
+            failures.append(payload["failure"])
         if progress is not None:
             progress(i + 1, b.uid)
     if not rows:

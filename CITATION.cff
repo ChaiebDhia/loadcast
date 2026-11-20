@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "loadcast: day-ahead building-load forecasts with calibrated uncertainty and peak-risk alerts"
+type: software
+authors:
+  - family-names: Chaieb
+    given-names: Dhia
+license: MIT
+repository-code: "https://github.com/ChaiebDhia/loadcast"
+version: 0.1.0
