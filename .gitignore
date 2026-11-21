@@ -11,3 +11,6 @@ build/
 *.egg-info/
 # raw datasets are downloaded and checksum-verified by `loadcast fetch`, never committed
 data/
+
+# output of `make reproduce-synthetic` and the guide's offline demo
+out/
