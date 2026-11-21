@@ -6,6 +6,7 @@ that produced it. Interpretation and caveats live in ``docs/`` and are written b
 
 from __future__ import annotations
 
+import textwrap
 from pathlib import Path
 from typing import Any
 
@@ -126,32 +127,6 @@ def render_markdown(doc: dict[str, Any]) -> str:
                 f"{_ci(row['coverage_rolling_aci'], 100, 1, ' %')} |"
             )
 
-    if "selector" in summ:
-        sel = summ["selector"]
-        lines += [
-            "",
-            "## 5. Exploratory: pick the model per building using calibration error only",
-            "",
-            "*Added after a 6-building pilot, so it is exploratory and never replaces section 1.* "
-            "The choice uses calibration data only (no test data). The oracle row picks the best "
-            "model per building in hindsight and is an unattainable ceiling, not a result.",
-            "",
-            "| Strategy | CV(RMSE) %, mean [95 % CI] |",
-            "|---|---|",
-            f"| Pick per building by calibration error | {_ci(sel['cv_rmse'])} |",
-            f"| Always hybrid | {_ci(summ['models']['hybrid']['cv_rmse'])} |",
-            f"| Always seasonal naive | {_ci(summ['models']['seasonal_naive']['cv_rmse'])} |",
-            f"| Oracle (hindsight, not achievable) | {_ci(sel['oracle_cv_rmse'])} |",
-            "",
-            "Paired difference of the per-building pick (negative = pick is better): "
-            f"vs always-hybrid {_ci(sel['minus_hybrid'], digits=2)} points; "
-            f"vs always-naive {_ci(sel['minus_seasonal_naive'], digits=2)} points.",
-            "",
-            "Share of buildings that picked each model: "
-            + ", ".join(f"{MODEL_LABELS.get(k, k)} {v:.0%}" for k, v in sel["share_chosen"].items())
-            + ".",
-        ]
-
     peaks = summ.get("peaks")
     if peaks:
         lines += [
@@ -196,6 +171,46 @@ def render_markdown(doc: dict[str, Any]) -> str:
         ]
         for mean_p, freq, n in peaks["reliability_hybrid"]:
             lines.append(f"| {mean_p:.3f} | {freq:.3f} | {n:,} |")
+        high = [(mp, fq, n) for mp, fq, n in peaks["reliability_hybrid"] if mp >= 0.5]
+        total = sum(n for _, _, n in peaks["reliability_hybrid"])
+        if high:
+            n_high = sum(n for _, _, n in high)
+            stated = sum(mp * n for mp, _, n in high) / n_high
+            seen = sum(fq * n for _, fq, n in high) / n_high
+            lines += [
+                "",
+                f"**Read the summary number with care.** {1 - n_high / total:.0%} of days sit in "
+                "lower-probability bins, which dominate the ECE above. On the "
+                f"{n_high:,} days with a stated probability of at least 0.5, the forecasts "
+                f"averaged {stated:.2f} but peaks occurred on {seen:.2f} of them: the "
+                "high-probability alerts are overconfident.",
+            ]
+    if "selector" in summ:
+        sel = summ["selector"]
+        lines += [
+            "",
+            "## 5. Exploratory: pick the model per building using calibration error only",
+            "",
+            "*Added after a 6-building pilot, so it is exploratory and never replaces section 1.* "
+            "The choice uses calibration data only (no test data). The oracle row picks the best "
+            "model per building in hindsight and is an unattainable ceiling, not a result.",
+            "",
+            "| Strategy | CV(RMSE) %, mean [95 % CI] |",
+            "|---|---|",
+            f"| Pick per building by calibration error | {_ci(sel['cv_rmse'])} |",
+            f"| Always hybrid | {_ci(summ['models']['hybrid']['cv_rmse'])} |",
+            f"| Always seasonal naive | {_ci(summ['models']['seasonal_naive']['cv_rmse'])} |",
+            f"| Oracle (hindsight, not achievable) | {_ci(sel['oracle_cv_rmse'])} |",
+            "",
+            "Paired difference of the per-building pick (negative = pick is better): "
+            f"vs always-hybrid {_ci(sel['minus_hybrid'], digits=2)} points; "
+            f"vs always-naive {_ci(sel['minus_seasonal_naive'], digits=2)} points.",
+            "",
+            "Share of buildings that picked each model: "
+            + ", ".join(f"{MODEL_LABELS.get(k, k)} {v:.0%}" for k, v in sel["share_chosen"].items())
+            + ".",
+        ]
+
     lines.append("")
     return "\n".join(lines)
 
@@ -248,9 +263,8 @@ def _fig_coverage(summ: dict[str, Any], out_dir: Path) -> Path:
     hi = [methods[n]["coverage"]["hi"] * 100 - means[i] for i, n in enumerate(names)]
     left.bar(range(len(names)), means, yerr=[lo, hi], color="#3b6ea5", capsize=3)
     left.axhline(nominal * 100, color="#b33", ls="--", lw=1)
-    left.set_xticks(
-        range(len(names)), [METHOD_LABELS[n].replace(", ", "\n") for n in names], fontsize=7
-    )
+    ticks = [textwrap.fill(METHOD_LABELS[n], 16) for n in names]
+    left.set_xticks(range(len(names)), ticks, fontsize=7)
     left.set_ylim(60, 100)
     left.set_ylabel("Test coverage, %")
     left.set_title(f"Nominal {nominal:.0%} (dashed)")
