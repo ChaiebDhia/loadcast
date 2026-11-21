@@ -1,0 +1,5 @@
+# Normalise line endings so Windows, macOS and Linux checkouts produce identical files
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.gz binary

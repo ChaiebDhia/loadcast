@@ -1,0 +1,4 @@
+# Code owners are automatically requested for review on pull requests that touch these paths.
+*                       @ChaiebDhia
+/.github/               @ChaiebDhia
+/src/loadcast/data_manifest.json @ChaiebDhia
