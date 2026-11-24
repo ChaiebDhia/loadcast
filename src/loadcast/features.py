@@ -83,8 +83,8 @@ def make_features(
     require_hourly(index)
     local = index.tz_convert(tz)
     hour = np.asarray(local.hour)
-    dow = np.asarray(local.dayofweek)
-    doy = np.asarray(local.dayofyear)
+    dow = np.asarray(local.day_of_week)
+    doy = np.asarray(local.day_of_year)
     temp = weather["temp_c"].reindex(index)
 
     feats = pd.DataFrame(index=index)

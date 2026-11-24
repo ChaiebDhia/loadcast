@@ -60,7 +60,7 @@ def test_calendar_features_use_local_time() -> None:
     feats = _feats(b)
     local = b.load.index.tz_convert("America/New_York")
     assert (feats["hour"].to_numpy() == local.hour).all()
-    assert (feats["hour_of_week"].to_numpy() == local.dayofweek * 24 + local.hour).all()
+    assert (feats["hour_of_week"].to_numpy() == local.day_of_week * 24 + local.hour).all()
 
 
 def test_public_holidays_are_flagged_in_local_dates() -> None:

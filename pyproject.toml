@@ -54,5 +54,14 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
-filterwarnings = ["error::RuntimeWarning"]
+# Numerical problems and deprecated pandas/numpy calls made by loadcast's own code fail the build,
+# so API removals are caught as soon as a new library version ships, not when users hit them.
+filterwarnings = [
+  "error::RuntimeWarning",
+  "error::FutureWarning:loadcast.*",
+  "error::DeprecationWarning:loadcast.*",
+  # pandas 2.2 prints this notice at import time; it is about pandas, not about our code.
+  # Listed last because pytest applies the LAST matching filter.
+  "ignore:(?s).*Pyarrow will become a required dependency:DeprecationWarning",
+]
 markers = ["network: tests that need internet access (deselected in CI)"]
