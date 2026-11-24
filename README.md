@@ -14,11 +14,29 @@ reports what did *not* work as plainly as what did.
 
 | Part | State |
 |---|---|
-| Library, CLI, report generator | Built. `ruff`, strict `mypy` and **72 tests at 98 % coverage** pass locally (Python 3.12.3) |
-| Real-data evaluation | **Run once**: 150 buildings from BDG1, seed 0, 0 failures. Results in `results/` and `docs/RESULTS.md` |
-| GitHub Actions, CodeQL, release, Docker | Written and YAML-validated, **not yet executed**; the Docker image is **not built** |
-| Python 3.11 and 3.13 | Not tested locally (the CI matrix covers them) |
+| Library, CLI, report generator | Built. `ruff`, strict `mypy` and **72 tests at 98 % coverage** pass on **Python 3.11, 3.12 and 3.13** (clean installs) and on the **oldest supported libraries** (numpy 1.26, pandas 2.2, scikit-learn 1.4, scipy 1.11) |
+| Real-data evaluation | **150 buildings from BDG1, seed 0, 0 failures.** Re-run from scratch after later code changes: **identical to the published results** (0 differences). See `docs/RESULTS.md` |
+| GitHub Actions, CodeQL, release | Written and YAML-validated; every command they run has been run locally, but they have **not yet run on GitHub** |
+| Docker image | Written, **not built** (no Docker in the build environment) |
+| Platforms | Verified on Linux only |
 | Weather forecasts | **Not used**: observed weather stands in for a forecast; a noise stress test quantifies the gap |
+
+**Cost: nothing.** Open data (MIT), open-source libraries, and GitHub's free tier for public
+repositories. No API keys and no paid services.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["BDG1 meters + weather<br/>checksum-pinned"] --> B["Quality filter"]
+    B --> C["Leakage-safe features<br/>48 h lag floor"]
+    C --> D["Four forecasters"]
+    D --> E["Conformal intervals<br/>split / rolling / ACI"]
+    D --> F["Peak-day probability"]
+    E --> G["Chronological evaluation<br/>cluster bootstrap"]
+    F --> G
+    G --> H["Generated report + figures"]
+```
 
 ## What the data say (150 real buildings, 95 % cluster-bootstrap CIs)
 
@@ -52,6 +70,7 @@ Full tables with confidence intervals: [`docs/RESULTS.md`](docs/RESULTS.md), gen
 ```bash
 pip install -e ".[dev]"
 make check                    # lint, strict types, tests
+make minimum-versions         # the same tests on the oldest supported libraries (needs uv)
 make reproduce-synthetic      # whole pipeline on simulated buildings: offline, ~1 min
 
 loadcast fetch                # ~120 MB; every file verified against pinned SHA-256 digests

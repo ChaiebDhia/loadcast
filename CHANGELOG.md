@@ -21,6 +21,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Real-data results for 150 buildings (`results/`, `docs/RESULTS.md`).
 - CI, CodeQL, release workflow, Dependabot, pre-commit, Dockerfile.
 
+### Fixed
+- Replaced `DatetimeIndex.dayofweek` / `dayofyear` (removed in pandas 4) with `day_of_week` /
+  `day_of_year`; deprecations raised by this code now fail the tests.
+
+### Verified
+- 72 tests on Python 3.11, 3.12 and 3.13 and on the oldest supported libraries; the full
+  150-building evaluation re-run from scratch reproduces the published results exactly.
+- CI job `minimum-versions` and a tested-versions constraints file (`constraints-py312.txt`).
+
 ### Known limitations
 See `docs/LIMITATIONS.md`. Notably: peak-day probabilities are overconfident above about 0.4, and the
 physics + boosting hybrid is not better than plain boosting.

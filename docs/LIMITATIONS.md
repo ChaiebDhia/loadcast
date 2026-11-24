@@ -35,8 +35,10 @@ Read these before relying on any number in `RESULTS.md`.
     contributes few or no positive days.
 
 **Engineering status**
-13. The GitHub Actions workflows (lint, strict mypy, 3.11 to 3.13 test matrix, CodeQL, release,
-    Docker build) are written and YAML-validated but **have not run on GitHub**. The Docker image
-    has **not been built**. Python 3.11 and 3.13 are untested locally. Everything was verified on
-    Python 3.12.3 with pandas 3.0.6, numpy 2.5.4, scikit-learn 1.9.1 and scipy 1.18.1.
-14. Lower bounds in `pyproject.toml` are conservative guesses, not tested.
+13. The GitHub Actions workflows (lint, strict mypy, 3.11 to 3.13 matrix, minimum-versions, CodeQL,
+    release, Docker build) are written and YAML-validated and every command they run has been run
+    locally, but they have **not run on GitHub**. The Docker image has **not been built**.
+    Everything was verified on Linux only.
+14. Lower bounds in `pyproject.toml` are tested (`uv --resolution lowest-direct`, CI job
+    `minimum-versions`). **Upper bounds are open**, so a future library release can break things;
+    CI will catch it, and tests turn deprecation warnings raised by this code into failures.
