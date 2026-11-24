@@ -51,6 +51,20 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: pytest -m "not network" --cov=loadcast --cov-report=term-missing --cov-fail-under=90
 
+  minimum-versions:
+    # Installs the OLDEST library versions pyproject.toml claims to support and runs the tests, so
+    # the lower bounds are tested facts rather than guesses.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: pip install uv
+      - run: uv venv
+      - run: uv pip install --resolution lowest-direct ".[dev]"
+      - run: .venv/bin/python -m pytest -m "not network"
+
   reproduce-synthetic:
     # Runs the whole pipeline (run -> report) on simulated buildings, offline, and keeps the output.
     runs-on: ubuntu-latest

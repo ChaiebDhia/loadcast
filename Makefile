@@ -1,4 +1,4 @@
-.PHONY: install lint type test check reproduce-synthetic reproduce report docker
+.PHONY: install lint type test check minimum-versions reproduce-synthetic reproduce report docker
 
 install:
 	pip install -e ".[dev]"
@@ -14,6 +14,12 @@ test:
 	pytest -m "not network" --cov=loadcast --cov-report=term-missing
 
 check: lint type test
+
+# Test the oldest supported library versions (needs: pip install uv)
+minimum-versions:
+	uv venv .venv-min --python 3.11
+	uv pip install --python .venv-min/bin/python --resolution lowest-direct '.[dev]'
+	.venv-min/bin/python -m pytest -m 'not network'
 
 # Offline: the whole pipeline on simulated buildings (what CI runs)
 reproduce-synthetic:

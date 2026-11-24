@@ -14,3 +14,4 @@ data/
 
 # output of `make reproduce-synthetic` and the guide's offline demo
 out/
+.venv-min/
