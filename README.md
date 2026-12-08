@@ -4,6 +4,8 @@
 
 ![CI](https://github.com/ChaiebDhia/loadcast/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue)
+![CodeQL](https://github.com/ChaiebDhia/loadcast/actions/workflows/codeql.yml/badge.svg)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
 
 `loadcast` forecasts tomorrow's hourly electricity use for a building, puts a **calibrated range**
 around the forecast, and turns it into a **probability that tomorrow is a peak-demand day**. It is
